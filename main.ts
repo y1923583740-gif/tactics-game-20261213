@@ -1,24 +1,24 @@
-// Ember Banner Tactics — entry program.
-// Playable build: game/index.html, one self-contained page, no network needed.
-// Running this copies the game and screenshots to the output directory, then
-// generates dossier.json there through the vendored make.fun library.
-// Local run: MAKEFUN_OUTPUT_DIR=out node main.ts
+// Ember Banner Tactics — hand-in entry.
+// The playable build is game/index.html, one self-contained offline page.
+// This script copies the game and its screenshots into the output folder
+// and generates dossier.json there through the vendored make.fun helper.
+// Local check: MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
 
-const base = fileURLToPath(new URL('.', import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const rootDir = fileURLToPath(new URL('.', import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(outDir, { recursive: true });
-cpSync(join(base, 'game'), join(outDir, 'game'), { recursive: true });
+mkdirSync(outputDir, { recursive: true });
+cpSync(join(rootDir, 'game'), join(outputDir, 'game'), { recursive: true });
 
-const pictureDir = join(base, 'screenshots');
-mkdirSync(join(outDir, 'screenshots'), { recursive: true });
-if (existsSync(pictureDir)) {
-  cpSync(pictureDir, join(outDir, 'screenshots'), { recursive: true });
+const shotsDir = join(rootDir, 'screenshots');
+mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
+if (existsSync(shotsDir)) {
+  cpSync(shotsDir, join(outputDir, 'screenshots'), { recursive: true });
 }
 
 const limits: DossierCaps = {
@@ -30,10 +30,10 @@ const limits: DossierCaps = {
 };
 
 try {
-  const dossier = buildDossier(outDir, limits);
-  writeFileSync(join(outDir, 'dossier.json'), dossier);
-  console.log('Ember Banner Tactics staged: dossier.json ' + dossier.length + ' bytes -> ' + outDir);
-} catch (failure) {
-  console.error('dossier build failed: ' + (failure instanceof Error ? failure.message : String(failure)));
+  const dossierText = buildDossier(outputDir, limits);
+  writeFileSync(join(outputDir, 'dossier.json'), dossierText);
+  console.log('Ember Banner Tactics ready: dossier.json ' + dossierText.length + ' bytes in ' + outputDir);
+} catch (problem) {
+  console.error('Could not build dossier.json: ' + (problem instanceof Error ? problem.message : String(problem)));
   process.exitCode = 1;
 }
